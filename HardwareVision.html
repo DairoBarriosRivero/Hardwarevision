@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HardwareVision — Estructura del Computador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --surface: #1e1e2e;
+    --surface2: #252538;
+    --border: #2a2a40;
+    --border2: #3a3a55;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --teal: #2dd4bf;
+    --coral: #f97316;
+    --pink: #ec4899;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- GRID NOISE BG ---- */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none; z-index:0;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    position:relative; z-index:10;
+    padding: 2rem 3rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(124,106,247,0.06) 0%, transparent 100%);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+  }
+  .logo {
+    display:flex; align-items:center; gap:0.75rem;
+  }
+  .logo-icon {
+    width:42px; height:42px;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-weight:700; font-size:18px; color:#fff;
+  }
+  .logo-text { font-size:1.5rem; font-weight:800; letter-spacing:-0.5px; }
+  .logo-text span { color: var(--accent2); }
+  .header-badge {
+    font-family:var(--mono); font-size:11px; color:var(--text3);
+    border:1px solid var(--border); padding:4px 10px; border-radius:20px;
+  }
+
+  /* ---- NAV TABS ---- */
+  .nav-tabs {
+    position:relative; z-index:10;
+    display:flex; gap:0; overflow-x:auto;
+    padding: 0 3rem;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width:none;
+  }
+  .nav-tabs::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    font-family:var(--sans); font-size:13px; font-weight:600;
+    color: var(--text3);
+    padding: 1rem 1.25rem;
+    border:none; background:none; cursor:pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space:nowrap;
+    display:flex; align-items:center; gap:6px;
+  }
+  .tab-btn:hover { color:var(--text2); }
+  .tab-btn.active { color:var(--accent2); border-bottom-color:var(--accent); }
+  .tab-dot {
+    width:6px; height:6px; border-radius:50%;
+    display:inline-block;
+  }
+
+  /* ---- MAIN LAYOUT ---- */
+  .main { position:relative; z-index:1; display:flex; min-height:calc(100vh - 140px); }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    width:260px; min-width:260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    overflow-y:auto;
+    max-height:calc(100vh - 140px);
+    position:sticky; top:0;
+  }
+  .sidebar-title {
+    font-family:var(--mono); font-size:10px; letter-spacing:2px;
+    color:var(--text3); padding: 0 1.25rem 0.75rem;
+    text-transform:uppercase;
+  }
+  .device-item {
+    display:flex; align-items:center; gap:10px;
+    padding: 0.6rem 1.25rem;
+    cursor:pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    font-size:13px; color:var(--text2);
+  }
+  .device-item:hover { background:var(--surface); color:var(--text); }
+  .device-item.active {
+    background:var(--surface);
+    color:var(--accent2);
+    border-left-color:var(--accent);
+  }
+  .device-icon {
+    width:26px; height:26px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; flex-shrink:0;
+  }
+
+  /* ---- CONTENT ---- */
+  .content { flex:1; padding:2rem 2.5rem; overflow-y:auto; }
+
+  /* ---- VIEW PANELS ---- */
+  .panel { display:none; }
+  .panel.active { display:block; }
+
+  /* ---- FICHA TECNICA ---- */
+  .ficha-header {
+    display:flex; align-items:flex-start; justify-content:space-between;
+    margin-bottom:2rem; flex-wrap:wrap; gap:1rem;
+  }
+  .ficha-name { font-size:2rem; font-weight:800; letter-spacing:-1px; }
+  .ficha-cat {
+    font-family:var(--mono); font-size:11px; letter-spacing:1px;
+    padding:4px 12px; border-radius:20px; margin-top:6px; display:inline-block;
+    font-weight:700; text-transform:uppercase;
+  }
+  .ficha-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.5rem; }
+  .ficha-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1.25rem;
+  }
+  .ficha-card-label {
+    font-family:var(--mono); font-size:10px; letter-spacing:1.5px;
+    color:var(--text3); text-transform:uppercase; margin-bottom:8px;
+  }
+  .ficha-card-val { font-size:14px; color:var(--text); font-weight:600; }
+  .ficha-card-val.big { font-size:1.25rem; }
+  .ficha-full {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1.25rem; margin-bottom:1.25rem;
+  }
+  .specs-list { list-style:none; }
+  .specs-list li {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:1px solid var(--border);
+    font-size:13px;
+  }
+  .specs-list li:last-child { border-bottom:none; }
+  .specs-list .key { color:var(--text3); font-family:var(--mono); font-size:11px; }
+  .specs-list .val { color:var(--text); font-weight:600; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .tag {
+    font-family:var(--mono); font-size:11px;
+    padding:3px 10px; border-radius:20px;
+    border:1px solid var(--border2);
+    color:var(--text2);
+  }
+  .tag.accent { border-color:var(--accent); color:var(--accent2); background:rgba(124,106,247,0.1); }
+  .tag.teal { border-color:var(--teal); color:var(--teal); background:rgba(45,212,191,0.08); }
+  .tag.coral { border-color:var(--coral); color:var(--coral); background:rgba(249,115,22,0.08); }
+  .tag.green { border-color:var(--green); color:var(--green); background:rgba(34,197,94,0.08); }
+  .tag.amber { border-color:var(--amber); color:var(--amber); background:rgba(245,158,11,0.08); }
+  .tag.pink { border-color:var(--pink); color:var(--pink); background:rgba(236,72,153,0.08); }
+
+  /* ---- CPU MAP ---- */
+  .cpu-map {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:2rem; margin-bottom:1.5rem;
+  }
+  .cpu-map-title {
+    font-family:var(--mono); font-size:10px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--text3); margin-bottom:1.5rem;
+  }
+  .cpu-diagram { position:relative; }
+  svg.cpu-svg { width:100%; height:auto; }
+
+  /* ---- OVERVIEW GRID ---- */
+  .overview-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:1rem; }
+  .overview-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1.25rem;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .overview-card:hover { border-color:var(--border2); background:var(--surface2); transform:translateY(-2px); }
+  .overview-card .ov-icon { font-size:2rem; margin-bottom:0.75rem; }
+  .overview-card .ov-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .overview-card .ov-cat { font-family:var(--mono); font-size:10px; color:var(--text3); }
+  .overview-card .ov-bus {
+    margin-top:10px; font-family:var(--mono); font-size:10px;
+    padding:2px 8px; border-radius:10px; display:inline-block;
+  }
+
+  /* ---- INTEGRATION VIEW ---- */
+  .bus-section { margin-bottom:2rem; }
+  .bus-title { font-size:1.1rem; font-weight:700; margin-bottom:1rem; display:flex; align-items:center; gap:8px; }
+  .bus-bar {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1.25rem; margin-bottom:10px;
+  }
+  .bus-name { font-family:var(--mono); font-size:12px; color:var(--accent2); font-weight:700; margin-bottom:6px; }
+  .bus-desc { font-size:13px; color:var(--text2); line-height:1.6; }
+  .bus-speed { font-family:var(--mono); font-size:11px; margin-top:8px; }
+  .speed-track { height:6px; border-radius:3px; background:var(--bg3); margin-top:4px; overflow:hidden; }
+  .speed-fill { height:100%; border-radius:3px; }
+
+  /* ---- SEARCH ---- */
+  .search-bar-wrap { margin-bottom:1.5rem; }
+  .search-bar {
+    width:100%; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:10px 16px;
+    font-family:var(--sans); font-size:14px; color:var(--text);
+    outline:none; transition:border-color 0.2s;
+  }
+  .search-bar:focus { border-color:var(--accent); }
+  .search-bar::placeholder { color:var(--text3); }
+
+  /* ---- SECTION HEADER ---- */
+  .sec-header { margin-bottom:1.5rem; }
+  .sec-title { font-size:1.5rem; font-weight:800; letter-spacing:-0.5px; }
+  .sec-sub { font-size:13px; color:var(--text3); margin-top:4px; font-family:var(--mono); }
+
+  /* ---- BACK BTN ---- */
+  .back-btn {
+    font-family:var(--mono); font-size:11px; color:var(--text3);
+    background:none; border:1px solid var(--border); border-radius:6px;
+    padding:5px 12px; cursor:pointer; margin-bottom:1.5rem;
+    transition:all 0.2s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .back-btn:hover { border-color:var(--border2); color:var(--text2); }
+
+  /* ---- DATA TRANSFER METER ---- */
+  .meter-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .meter-label { font-family:var(--mono); font-size:11px; color:var(--text3); width:80px; flex-shrink:0; }
+  .meter-track { flex:1; height:8px; background:var(--bg3); border-radius:4px; overflow:hidden; }
+  .meter-fill { height:100%; border-radius:4px; }
+  .meter-val { font-family:var(--mono); font-size:11px; color:var(--text2); width:70px; text-align:right; }
+
+  .cpu-center-box {
+    rx: 8; ry: 8;
+  }
+  @media (max-width: 768px) {
+    header { padding:1.5rem; }
+    .nav-tabs { padding:0 1.5rem; }
+    .sidebar { display:none; }
+    .content { padding:1.5rem; }
+    .ficha-grid { grid-template-columns:1fr; }
+    .overview-grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">HV</div>
+    <div>
+      <div class="logo-text">Hardware<span>Vision</span></div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:2px;">Estructura del Computador — Proyecto Integrador</div>
+    </div>
+  </div>
+  <div class="header-badge">v1.0 · 2025</div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')" id="tab-overview">
+    <span class="tab-dot" style="background:#7c6af7"></span> Dispositivos
+  </button>
+  <button class="tab-btn" onclick="switchTab('cpu')" id="tab-cpu">
+    <span class="tab-dot" style="background:#2dd4bf"></span> Relación con CPU
+  </button>
+  <button class="tab-btn" onclick="switchTab('buses')" id="tab-buses">
+    <span class="tab-dot" style="background:#f97316"></span> Buses y Transferencia
+  </button>
+  <button class="tab-btn" onclick="switchTab('velocidad')" id="tab-velocidad">
+    <span class="tab-dot" style="background:#22c55e"></span> Velocidades
+  </button>
+</nav>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">Categorías</div>
+    <!-- se genera por JS -->
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PANEL: OVERVIEW / FICHA -->
+    <div class="panel active" id="panel-overview">
+      <div id="overview-list-view">
+        <div class="sec-header">
+          <div class="sec-title">Clasificación de Hardware</div>
+          <div class="sec-sub">// selecciona un dispositivo para ver su ficha técnica</div>
+        </div>
+        <div class="search-bar-wrap">
+          <input class="search-bar" type="text" placeholder="Buscar dispositivo..." id="search-input" oninput="filterDevices()">
+        </div>
+        <div class="overview-grid" id="devices-grid"></div>
+      </div>
+      <div id="ficha-view" style="display:none;">
+        <!-- ficha técnica individual -->
+      </div>
+    </div>
+
+    <!-- PANEL: CPU DIAGRAM -->
+    <div class="panel" id="panel-cpu">
+      <div class="sec-header">
+        <div class="sec-title">Arquitectura del Sistema</div>
+        <div class="sec-sub">// interacción de dispositivos con la CPU a través de buses</div>
+      </div>
+      <div class="cpu-map">
+        <div class="cpu-map-title">// diagrama de interconexión — click en un bloque para info</div>
+        <svg class="cpu-svg" viewBox="0 0 820 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c6af7" opacity="0.7"/>
+            </marker>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#2dd4bf" opacity="0.7"/>
+            </marker>
+            <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#f97316" opacity="0.7"/>
+            </marker>
+          </defs>
+
+          <!-- CPU central -->
+          <rect x="310" y="180" width="200" height="140" rx="12" fill="#252538" stroke="#7c6af7" stroke-width="2"/>
+          <text x="410" y="208" text-anchor="middle" font-family="Space Mono" font-size="10" fill="#7c6af7" font-weight="700" letter-spacing="2">CPU</text>
+          <rect x="328" y="220" width="74" height="40" rx="6" fill="#1a1a24" stroke="#3a3a55" stroke-width="1"/>
+          <text x="365" y="237" text-anchor="middle" font-family="Space Mono" font-size="8" fill="#a78bfa">ALU</text>
+          <text x="365" y="250" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">Aritmética</text>
+          <rect x="418" y="220" width="74" height="40" rx="6" fill="#1a1a24" stroke="#3a3a55" stroke-width="1"/>
+          <text x="455" y="237" text-anchor="middle" font-family="Space Mono" font-size="8" fill="#a78bfa">CU</text>
+          <text x="455" y="250" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">Control</text>
+          <rect x="328" y="270" width="164" height="30" rx="5" fill="#1a1a24" stroke="#3a3a55" stroke-width="1"/>
+          <text x="410" y="289" text-anchor="middle" font-family="Space Mono" font-size="8" fill="#a78bfa">Registros (PC, IR, MAR, MDR)</text>
+
+          <!-- RAM -->
+          <rect x="310" y="60" width="200" height="60" rx="10" fill="#1a2a20" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="410" y="84" text-anchor="middle" font-family="Space Mono" font-size="10" fill="#22c55e" font-weight="700">MEMORIA RAM</text>
+          <text x="410" y="100" text-anchor="middle" font-family="Space Mono" font-size="8" fill="#64748b">DDR4 / DDR5 — Bus de datos</text>
+
+          <!-- Bus de Sistema -->
+          <line x1="410" y1="120" x2="410" y2="180" stroke="#7c6af7" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+          <rect x="355" y="145" width="110" height="18" rx="4" fill="#0a0a0f"/>
+          <text x="410" y="158" text-anchor="middle" font-family="Space Mono" font-size="8" fill="#7c6af7">Bus del Sistema</text>
+
+          <!-- Dispositivos ENTRADA (izquierda) -->
+          <rect x="40" y="80" width="140" height="38" rx="8" fill="#1a1520" stroke="#ec4899" stroke-width="1.5"/>
+          <text x="110" y="97" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#ec4899" font-weight="700">Teclado</text>
+          <text x="110" y="110" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">USB / PS2 — Serie</text>
+
+          <rect x="40" y="135" width="140" height="38" rx="8" fill="#1a1520" stroke="#ec4899" stroke-width="1.5"/>
+          <text x="110" y="152" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#ec4899" font-weight="700">Mouse</text>
+          <text x="110" y="165" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">USB / Bluetooth</text>
+
+          <rect x="40" y="190" width="140" height="38" rx="8" fill="#1a1520" stroke="#ec4899" stroke-width="1.5"/>
+          <text x="110" y="207" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#ec4899" font-weight="700">Micrófono</text>
+          <text x="110" y="220" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">Jack 3.5 / USB</text>
+
+          <!-- Bus I/O entrada -->
+          <line x1="180" y1="200" x2="310" y2="250" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr3)"/>
+          <rect x="185" y="214" width="70" height="16" rx="3" fill="#0a0a0f"/>
+          <text x="220" y="225" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#ec4899">Bus I/O</text>
+
+          <!-- Dispositivos SALIDA (derecha) -->
+          <rect x="640" y="80" width="140" height="38" rx="8" fill="#0f1f1a" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="710" y="97" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#2dd4bf" font-weight="700">Monitor</text>
+          <text x="710" y="110" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">HDMI / DP — Paralela</text>
+
+          <rect x="640" y="135" width="140" height="38" rx="8" fill="#0f1f1a" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="710" y="152" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#2dd4bf" font-weight="700">Impresora</text>
+          <text x="710" y="165" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">USB — Serie</text>
+
+          <rect x="640" y="190" width="140" height="38" rx="8" fill="#0f1f1a" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="710" y="207" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#2dd4bf" font-weight="700">Altavoces</text>
+          <text x="710" y="220" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">Jack / HDMI Audio</text>
+
+          <!-- Bus I/O salida -->
+          <line x1="510" y1="250" x2="640" y2="200" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr2)"/>
+          <rect x="555" y="214" width="70" height="16" rx="3" fill="#0a0a0f"/>
+          <text x="590" y="225" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#2dd4bf">Bus I/O</text>
+
+          <!-- Almacenamiento (abajo izq) -->
+          <rect x="40" y="350" width="200" height="38" rx="8" fill="#1a1500" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="140" y="367" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#f59e0b" font-weight="700">SSD NVMe / HDD SATA</text>
+          <text x="140" y="381" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">PCIe / SATA — Serie</text>
+
+          <rect x="40" y="400" width="200" height="38" rx="8" fill="#1a1500" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="140" y="417" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#f59e0b" font-weight="700">USB Flash / SD Card</text>
+          <text x="140" y="431" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">USB — Serie</text>
+
+          <!-- Bus almacenamiento -->
+          <line x1="240" y1="370" x2="360" y2="320" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr3)"/>
+          <rect x="262" y="338" width="80" height="16" rx="3" fill="#0a0a0f"/>
+          <text x="302" y="349" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#f59e0b">Bus SATA/PCIe</text>
+
+          <!-- Procesamiento (abajo der) -->
+          <rect x="580" y="350" width="200" height="38" rx="8" fill="#0f0f1f" stroke="#7c6af7" stroke-width="1.5"/>
+          <text x="680" y="367" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#7c6af7" font-weight="700">GPU (Tarjeta Gráfica)</text>
+          <text x="680" y="381" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">PCIe x16 — Paralela</text>
+
+          <rect x="580" y="400" width="200" height="38" rx="8" fill="#0f0f1f" stroke="#7c6af7" stroke-width="1.5"/>
+          <text x="680" y="417" text-anchor="middle" font-family="Space Mono" font-size="9" fill="#7c6af7" font-weight="700">RAM Gráfica (VRAM)</text>
+          <text x="680" y="431" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#64748b">Bus dedicado GPU</text>
+
+          <!-- Bus procesamiento -->
+          <line x1="580" y1="365" x2="510" y2="320" stroke="#7c6af7" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+          <rect x="505" y="336" width="76" height="16" rx="3" fill="#0a0a0f"/>
+          <text x="543" y="347" text-anchor="middle" font-family="Space Mono" font-size="7" fill="#7c6af7">PCIe x16</text>
+
+          <!-- Leyenda -->
+          <rect x="310" y="450" width="200" height="40" rx="6" fill="#111118" stroke="#2a2a40" stroke-width="1"/>
+          <circle cx="330" cy="465" r="4" fill="#ec4899"/>
+          <text x="340" y="469" font-family="Space Mono" font-size="8" fill="#94a3b8">Entrada</text>
+          <circle cx="390" cy="465" r="4" fill="#2dd4bf"/>
+          <text x="400" y="469" font-family="Space Mono" font-size="8" fill="#94a3b8">Salida</text>
+          <circle cx="440" cy="465" r="4" fill="#f59e0b"/>
+          <text x="450" y="469" font-family="Space Mono" font-size="8" fill="#94a3b8">Almac.</text>
+          <circle cx="330" cy="482" r="4" fill="#7c6af7"/>
+          <text x="340" y="486" font-family="Space Mono" font-size="8" fill="#94a3b8">Proceso</text>
+          <line x1="388" y1="482" x2="410" y2="482" stroke="#7c6af7" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="416" y="486" font-family="Space Mono" font-size="8" fill="#94a3b8">Bus</text>
+        </svg>
+      </div>
+
+      <!-- Info bloques CPU -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1rem;">
+        <div class="ficha-full">
+          <div class="ficha-card-label">Unidad Aritmético Lógica (ALU)</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Realiza operaciones aritméticas (+, −, ×, ÷) y lógicas (AND, OR, NOT). Opera directamente sobre los registros de la CPU.</div>
+        </div>
+        <div class="ficha-full">
+          <div class="ficha-card-label">Unidad de Control (CU)</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Coordina el ciclo de instrucción: Fetch → Decode → Execute → Store. Controla el flujo de datos entre registros, ALU y memoria.</div>
+        </div>
+        <div class="ficha-full">
+          <div class="ficha-card-label">Buses del Sistema</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Bus de datos, bus de direcciones y bus de control conectan CPU, RAM y dispositivos. El ancho del bus (bits) determina el volumen de datos transferidos.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: BUSES -->
+    <div class="panel" id="panel-buses">
+      <div class="sec-header">
+        <div class="sec-title">Buses y Tecnologías de Conexión</div>
+        <div class="sec-sub">// análisis de métodos y protocolos de transferencia de datos</div>
+      </div>
+      <div class="bus-section">
+        <div class="bus-title"><span class="tag accent">Buses Internos</span></div>
+        <div class="bus-bar">
+          <div class="bus-name">PCIe 4.0 (x16)</div>
+          <div class="bus-desc">Peripheral Component Interconnect Express. Protocolo punto a punto de alta velocidad para GPUs, SSDs NVMe. Arquitectura de canales (lanes) bidireccionales.</div>
+          <div class="bus-speed">Velocidad: ~32 GB/s (x16, bidireccional)</div>
+          <div class="speed-track"><div class="speed-fill" style="width:95%;background:var(--accent);"></div></div>
+          <div class="tag-row" style="margin-top:10px;"><span class="tag accent">Paralela</span><span class="tag">Bidireccional</span><span class="tag">Hot-plug</span></div>
+        </div>
+        <div class="bus-bar">
+          <div class="bus-name">FSB / Bus del Sistema</div>
+          <div class="bus-desc">Front Side Bus. Conecta CPU con el chipset (northbridge) y la memoria RAM. Determina el ancho de banda entre procesador y memoria principal.</div>
+          <div class="bus-speed">Velocidad: 800 MHz – 1600 MHz</div>
+          <div class="speed-track"><div class="speed-fill" style="width:55%;background:var(--accent);"></div></div>
+          <div class="tag-row" style="margin-top:10px;"><span class="tag accent">Paralela</span><span class="tag">Sistema</span></div>
+        </div>
+        <div class="bus-bar">
+          <div class="bus-name">SATA III</div>
+          <div class="bus-desc">Serial Advanced Technology Attachment. Conecta discos duros (HDD) y unidades de estado sólido (SSD 2.5"). Protocolo serial half-duplex.</div>
+          <div class="bus-speed">Velocidad: 6 Gbps ≈ 600 MB/s</div>
+          <div class="speed-track"><div class="speed-fill" style="width:40%;background:var(--amber);"></div></div>
+          <div class="tag-row" style="margin-top:10px;"><span class="tag amber">Serie</span><span class="tag">Half-duplex</span><span class="tag">Hot-plug</span></div>
+        </div>
+      </div>
+      <div class="bus-section">
+        <div class="bus-title"><span class="tag teal">Buses Externos / I/O</span></div>
+        <div class="bus-bar">
+          <div class="bus-name">USB 3.2 Gen 2</div>
+          <div class="bus-desc">Universal Serial Bus. Protocolo plug-and-play para teclados, ratones, memorias USB, cámaras. Soporta bus eléctrico (5V). Topología estrella con hub central.</div>
+          <div class="bus-speed">Velocidad: 10 Gbps</div>
+          <div class="speed-track"><div class="speed-fill" style="width:35%;background:var(--teal);"></div></div>
+          <div class="tag-row" style="margin-top:10px;"><span class="tag teal">Serie</span><span class="tag">Full-duplex</span><span class="tag">Plug & Play</span></div>
+        </div>
+        <div class="bus-bar">
+          <div class="bus-name">HDMI 2.1</div>
+          <div class="bus-desc">High-Definition Multimedia Interface. Transmite señal de video y audio digital desde GPU/PC hasta monitor o televisor. Hasta 48 Gbps.</div>
+          <div class="bus-speed">Velocidad: 48 Gbps</div>
+          <div class="speed-track"><div class="speed-fill" style="width:80%;background:var(--teal);"></div></div>
+          <div class="tag-row" style="margin-top:10px;"><span class="tag teal">Serie</span><span class="tag">Unidireccional</span><span class="tag">A/V</span></div>
+        </div>
+        <div class="bus-bar">
+          <div class="bus-name">NVMe (M.2)</div>
+          <div class="bus-desc">Non-Volatile Memory Express. Protocolo diseñado específicamente para SSDs de estado sólido sobre PCIe. Latencia ultra baja (&lt;20μs) y alta paralelización de colas.</div>
+          <div class="bus-speed">Velocidad: hasta 7000 MB/s (PCIe 4.0)</div>
+          <div class="speed-track"><div class="speed-fill" style="width:100%;background:linear-gradient(90deg,var(--accent),var(--teal));"></div></div>
+          <div class="tag-row" style="margin-top:10px;"><span class="tag accent">Serie</span><span class="tag">Full-duplex</span><span class="tag">65535 colas</span></div>
+        </div>
+      </div>
+      <div class="bus-section">
+        <div class="bus-title"><span class="tag coral">Tipos de Transferencia</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="ficha-full">
+            <div class="bus-name">Transferencia Serie</div>
+            <div class="bus-desc" style="margin-top:8px;">Los bits viajan uno a uno por un solo canal. Menor costo, menos interferencias, mayor distancia. Ejemplos: USB, SATA, PCIe, NVMe, RS-232.</div>
+            <div class="tag-row" style="margin-top:10px;"><span class="tag coral">1 bit/ciclo</span><span class="tag">Largo alcance</span></div>
+          </div>
+          <div class="ficha-full">
+            <div class="bus-name">Transferencia Paralela</div>
+            <div class="bus-desc" style="margin-top:8px;">Múltiples bits viajan simultáneamente por canales paralelos. Mayor velocidad en distancias cortas. Ejemplos: Bus de datos CPU-RAM, GPU interna.</div>
+            <div class="tag-row" style="margin-top:10px;"><span class="tag accent">N bits/ciclo</span><span class="tag">Corto alcance</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: VELOCIDADES -->
+    <div class="panel" id="panel-velocidad">
+      <div class="sec-header">
+        <div class="sec-title">Comparativa de Velocidades</div>
+        <div class="sec-sub">// dispositivos ordenados por velocidad de transferencia de datos</div>
+      </div>
+      <div class="ficha-full">
+        <div class="ficha-card-label">Ranking de Velocidad de Transferencia</div>
+        <div id="speed-meters" style="margin-top:1rem;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+        <div class="ficha-full">
+          <div class="bus-name">Conclusión de Arquitectura</div>
+          <div class="bus-desc" style="margin-top:8px;line-height:1.8;">
+            Los dispositivos con <strong style="color:var(--accent2)">mayor velocidad</strong> (GPU, SSD NVMe, RAM) se conectan directamente al bus PCIe o al bus de sistema. Los dispositivos de E/S estándar (teclado, ratón, impresora) usan USB, con menor velocidad pero suficiente para su función. La jerarquía de memoria es fundamental: registros &gt; caché &gt; RAM &gt; SSD NVMe &gt; SSD SATA &gt; HDD.
+          </div>
+        </div>
+        <div class="ficha-full">
+          <div class="bus-name">Método de Comunicación</div>
+          <div class="bus-desc" style="margin-top:8px;line-height:1.8;">
+            Cada dispositivo actúa como <strong style="color:var(--teal)">Emisor</strong> (envía datos), <strong style="color:var(--pink)">Receptor</strong> (recibe datos) o ambos. El <strong style="color:var(--accent2)">Canal</strong> es el bus o protocolo físico. Por ejemplo, el teclado es Emisor → Canal (USB) → Receptor (CPU). La GPU es Receptor de comandos CPU → Canal (PCIe) → Emisor de imagen al monitor.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+const devices = [
+  {
+    id:'teclado', name:'Teclado', cat:'Entrada', icon:'⌨️',
+    color:'#ec4899', colorClass:'pink',
+    func:'Dispositivo de entrada que convierte pulsaciones de teclas en señales digitales enviadas a la CPU mediante el controlador de teclado.',
+    tipo:'Emisor',
+    tecnologia:'USB 2.0 / PS/2',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'USB 2.0 / PS/2'},
+      {k:'Velocidad USB 2.0',v:'480 Mbps'},
+      {k:'Polling rate',v:'125–1000 Hz'},
+      {k:'Protocolo',v:'HID (Human Interface Device)'},
+      {k:'Voltaje',v:'5V (USB)'},
+      {k:'Conexión CPU',v:'Controlador USB → Northbridge'},
+    ],
+    bus:'USB / PS/2'
+  },
+  {
+    id:'mouse', name:'Mouse', cat:'Entrada', icon:'🖱️',
+    color:'#ec4899', colorClass:'pink',
+    func:'Convierte movimiento físico y clics en señales digitales. Usa un sensor óptico o láser para detectar desplazamiento en un plano 2D.',
+    tipo:'Emisor',
+    tecnologia:'USB / Bluetooth 5.0',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'USB / Wireless 2.4GHz'},
+      {k:'DPI',v:'200 – 25600 DPI'},
+      {k:'Polling rate',v:'125 – 8000 Hz'},
+      {k:'Protocolo',v:'HID'},
+      {k:'Sensor',v:'Óptico / Láser'},
+      {k:'Conexión CPU',v:'Controlador USB → Bus I/O'},
+    ],
+    bus:'USB / Bluetooth'
+  },
+  {
+    id:'microfono', name:'Micrófono', cat:'Entrada', icon:'🎙️',
+    color:'#ec4899', colorClass:'pink',
+    func:'Convierte ondas sonoras analógicas en señal digital mediante un ADC (Conversor Analógico-Digital). La señal pasa al chip de audio o directamente por USB.',
+    tipo:'Emisor',
+    tecnologia:'Jack 3.5mm / USB / XLR',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'Jack 3.5mm / USB'},
+      {k:'Frecuencia',v:'20 Hz – 20 kHz'},
+      {k:'Resolución',v:'16–24 bits'},
+      {k:'Tasa de muestreo',v:'44.1 / 48 / 96 kHz'},
+      {k:'Tipo',v:'Condensador / Dinámico'},
+      {k:'Conexión CPU',v:'Chip de audio → PCIe / HDA'},
+    ],
+    bus:'Jack 3.5 / USB'
+  },
+  {
+    id:'monitor', name:'Monitor', cat:'Salida', icon:'🖥️',
+    color:'#2dd4bf', colorClass:'teal',
+    func:'Dispositivo de salida visual que recibe la señal de la GPU y la convierte en imágenes. La GPU procesa el framebuffer y lo envía por HDMI o DisplayPort.',
+    tipo:'Receptor',
+    tecnologia:'HDMI 2.1 / DisplayPort 1.4',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'HDMI 2.1 / DisplayPort 1.4'},
+      {k:'Resolución máx',v:'3840×2160 (4K)'},
+      {k:'Tasa de refresco',v:'60 – 360 Hz'},
+      {k:'Tiempo respuesta',v:'1 – 5 ms (GTG)'},
+      {k:'Ancho de banda',v:'48 Gbps (HDMI 2.1)'},
+      {k:'Panel',v:'IPS / TN / VA / OLED'},
+    ],
+    bus:'HDMI / DisplayPort'
+  },
+  {
+    id:'impresora', name:'Impresora', cat:'Salida', icon:'🖨️',
+    color:'#2dd4bf', colorClass:'teal',
+    func:'Recibe datos digitales y los convierte en texto o imágenes físicas. Se comunica con la CPU mediante USB o red. Usa buffers internos para procesar trabajos de impresión.',
+    tipo:'Receptor',
+    tecnologia:'USB 2.0 / Ethernet / WiFi',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'USB 2.0 / Ethernet'},
+      {k:'Velocidad',v:'20–60 ppm (páginas/min)'},
+      {k:'Resolución',v:'600–4800 DPI'},
+      {k:'Protocolo',v:'PCL / PostScript / IPP'},
+      {k:'Memoria interna',v:'128 MB – 1 GB'},
+      {k:'Conexión CPU',v:'USB Host → Controlador'},
+    ],
+    bus:'USB / WiFi'
+  },
+  {
+    id:'altavoces', name:'Altavoces', cat:'Salida', icon:'🔊',
+    color:'#2dd4bf', colorClass:'teal',
+    func:'Convierten señales eléctricas en ondas sonoras. Reciben la señal digital del DAC (chip de audio o GPU) mediante Jack 3.5mm o HDMI con audio incluido.',
+    tipo:'Receptor',
+    tecnologia:'Jack 3.5mm / HDMI / Óptico',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'Jack 3.5 / HDMI / Óptico'},
+      {k:'Frecuencia',v:'20 Hz – 20 kHz'},
+      {k:'Impedancia',v:'4 – 8 Ohm'},
+      {k:'Potencia',v:'2W – 200W (RMS)'},
+      {k:'THD',v:'< 1%'},
+      {k:'Conexión CPU',v:'DAC → Amplificador'},
+    ],
+    bus:'Jack 3.5 / HDMI'
+  },
+  {
+    id:'webcam', name:'Webcam', cat:'Mixto', icon:'📷',
+    color:'#f97316', colorClass:'coral',
+    func:'Dispositivo mixto: captura imágenes (entrada) y puede recibir configuraciones (salida). Usa un sensor CMOS y transmite video comprimido por USB al sistema.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'USB 2.0 / USB 3.0',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'USB 2.0 / 3.0'},
+      {k:'Resolución',v:'720p / 1080p / 4K'},
+      {k:'FPS',v:'30 – 60 fps'},
+      {k:'Compresión',v:'MJPEG / H.264'},
+      {k:'Ancho de banda',v:'~100–500 Mbps'},
+      {k:'Protocolo',v:'UVC (USB Video Class)'},
+    ],
+    bus:'USB'
+  },
+  {
+    id:'touchscreen', name:'Pantalla Táctil', cat:'Mixto', icon:'📱',
+    color:'#f97316', colorClass:'coral',
+    func:'Combina entrada táctil (detecta coordenadas de toque) con salida visual (muestra información). Integra digitalizador + pantalla LCD/OLED.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'USB / SPI / I2C',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'USB / I2C / SPI'},
+      {k:'Tecnología',v:'Capacitiva / Resistiva'},
+      {k:'Puntos táctiles',v:'10 – 20 simultáneos'},
+      {k:'Resolución táctil',v:'> 300 DPI'},
+      {k:'Tiempo respuesta',v:'< 10 ms'},
+      {k:'Conexión',v:'Controlador táctil → USB HUB'},
+    ],
+    bus:'USB / I2C'
+  },
+  {
+    id:'ssd_nvme', name:'SSD NVMe', cat:'Almacenamiento', icon:'💾',
+    color:'#f59e0b', colorClass:'amber',
+    func:'Unidad de estado sólido de alta velocidad. Usa memoria flash NAND y el protocolo NVMe sobre PCIe para lograr latencias ultra bajas y velocidades de hasta 7 GB/s.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'NVMe (PCIe 4.0 x4)',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'M.2 NVMe PCIe 4.0 x4'},
+      {k:'Lectura seq.',v:'hasta 7000 MB/s'},
+      {k:'Escritura seq.',v:'hasta 6500 MB/s'},
+      {k:'Latencia',v:'< 20 μs'},
+      {k:'IOPS lectura',v:'~1.000.000'},
+      {k:'Tecnología',v:'NAND Flash 3D TLC/QLC'},
+    ],
+    bus:'NVMe / PCIe'
+  },
+  {
+    id:'hdd', name:'Disco Duro (HDD)', cat:'Almacenamiento', icon:'🖴',
+    color:'#f59e0b', colorClass:'amber',
+    func:'Unidad de almacenamiento magnético. Los datos se escriben en platillos giratorios mediante un cabezal de lectura/escritura. Conecta por SATA al controlador de almacenamiento.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'SATA III',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'SATA III'},
+      {k:'Velocidad',v:'80–220 MB/s (seq)'},
+      {k:'RPM',v:'5400 / 7200 rpm'},
+      {k:'Latencia',v:'5–10 ms'},
+      {k:'Caché',v:'32–256 MB'},
+      {k:'Capacidad',v:'500 GB – 20 TB'},
+    ],
+    bus:'SATA III'
+  },
+  {
+    id:'usb_flash', name:'USB Flash Drive', cat:'Almacenamiento', icon:'🔌',
+    color:'#f59e0b', colorClass:'amber',
+    func:'Memoria portátil de estado sólido. Usa controlador USB para comunicarse con el host. Internamente almacena datos en chips NAND Flash.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'USB 3.2 Gen 1',
+    metodo:'Serie',
+    specs:[
+      {k:'Interfaz',v:'USB 3.2 Gen 1'},
+      {k:'Lectura',v:'hasta 400 MB/s'},
+      {k:'Escritura',v:'hasta 200 MB/s'},
+      {k:'Capacidad',v:'8 GB – 2 TB'},
+      {k:'Voltaje',v:'5V'},
+      {k:'Protocolo',v:'Mass Storage / UAS'},
+    ],
+    bus:'USB'
+  },
+  {
+    id:'gpu', name:'Tarjeta Gráfica (GPU)', cat:'Procesamiento', icon:'🎮',
+    color:'#7c6af7', colorClass:'accent',
+    func:'Co-procesador especializado en cómputo paralelo masivo. Procesa geometría 3D, shaders y render. Se conecta directamente al chipset por PCIe x16. Tiene su propia VRAM.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'PCIe 4.0 x16',
+    metodo:'Paralela',
+    specs:[
+      {k:'Interfaz',v:'PCIe 4.0 x16'},
+      {k:'Ancho de banda',v:'~64 GB/s (bidireccional)'},
+      {k:'VRAM',v:'8 – 24 GB GDDR6X'},
+      {k:'Mem. Bus',v:'128 – 384 bits'},
+      {k:'CUDA Cores',v:'2048 – 18176'},
+      {k:'TDP',v:'75 – 450W'},
+    ],
+    bus:'PCIe x16'
+  },
+  {
+    id:'cpu', name:'Procesador (CPU)', cat:'Procesamiento', icon:'⚙️',
+    color:'#7c6af7', colorClass:'accent',
+    func:'Unidad Central de Proceso. Ejecuta instrucciones de máquina mediante el ciclo Fetch-Decode-Execute. Contiene ALU, CU y registros. Se comunica con RAM, GPU y dispositivos mediante buses.',
+    tipo:'Emisor/Receptor/Canal',
+    tecnologia:'Socket AM5 / LGA1700',
+    metodo:'Paralela',
+    specs:[
+      {k:'Socket',v:'AM5 (AMD) / LGA1700 (Intel)'},
+      {k:'Núcleos',v:'4 – 64'},
+      {k:'Frecuencia',v:'3.0 – 6.0 GHz'},
+      {k:'Caché L3',v:'16 – 192 MB'},
+      {k:'TDP',v:'65 – 250W'},
+      {k:'Tecnología',v:'7nm / 5nm / 4nm'},
+    ],
+    bus:'FSB / QPI / Infinity Fabric'
+  },
+  {
+    id:'ram', name:'Memoria RAM', cat:'Procesamiento', icon:'🧠',
+    color:'#7c6af7', colorClass:'accent',
+    func:'Memoria de acceso aleatorio volátil. Almacena datos e instrucciones que la CPU necesita en tiempo real. Se conecta directamente al controlador de memoria integrado en la CPU.',
+    tipo:'Emisor/Receptor',
+    tecnologia:'DDR5 / DDR4',
+    metodo:'Paralela',
+    specs:[
+      {k:'Estándar',v:'DDR5 / DDR4'},
+      {k:'Velocidad',v:'3200 – 7200 MT/s'},
+      {k:'Ancho de bus',v:'64 bits (por canal)'},
+      {k:'Ancho de banda',v:'hasta 96 GB/s (DDR5)'},
+      {k:'Latencia CAS',v:'CL14 – CL40'},
+      {k:'Capacidad',v:'4 GB – 512 GB'},
+    ],
+    bus:'Bus de Memoria (IMC)'
+  },
+];
+
+const catColors = {
+  'Entrada':'#ec4899','Salida':'#2dd4bf','Mixto':'#f97316',
+  'Almacenamiento':'#f59e0b','Procesamiento':'#7c6af7'
+};
+
+const speedData = [
+  {name:'Registros CPU',speed:1000000,unit:'GB/s est.',pct:100,color:'#7c6af7'},
+  {name:'Caché L3',speed:2000,unit:'GB/s',pct:98,color:'#a78bfa'},
+  {name:'RAM DDR5',speed:96,unit:'GB/s',pct:82,color:'#7c6af7'},
+  {name:'GPU PCIe x16',speed:64,unit:'GB/s',pct:76,color:'#a78bfa'},
+  {name:'SSD NVMe PCIe 4',speed:7,unit:'GB/s',pct:60,color:'#f59e0b'},
+  {name:'SSD SATA',speed:0.6,unit:'GB/s',pct:32,color:'#f59e0b'},
+  {name:'USB 3.2 Gen2',speed:1.25,unit:'GB/s',pct:38,color:'#2dd4bf'},
+  {name:'HDD SATA',speed:0.2,unit:'GB/s',pct:18,color:'#f59e0b'},
+  {name:'USB 2.0',speed:0.06,unit:'GB/s',pct:8,color:'#ec4899'},
+];
+
+// Build sidebar
+function buildSidebar() {
+  const cats = ['Entrada','Salida','Mixto','Almacenamiento','Procesamiento'];
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  cats.forEach(cat => {
+    const t = document.createElement('div');
+    t.innerHTML = `<div class="sidebar-title" style="margin-top:0.5rem;">${cat}</div>`;
+    sb.appendChild(t);
+    devices.filter(d=>d.cat===cat).forEach(d=>{
+      const el = document.createElement('div');
+      el.className='device-item';
+      el.id='si-'+d.id;
+      el.innerHTML=`<div class="device-icon" style="background:${d.color}22;">${d.icon}</div>${d.name}`;
+      el.onclick=()=>showFicha(d.id);
+      sb.appendChild(el);
+    });
+  });
+}
+
+// Build overview grid
+function buildGrid(filter='') {
+  const grid = document.getElementById('devices-grid');
+  grid.innerHTML='';
+  const fl = filter.toLowerCase();
+  devices.filter(d=>!fl||d.name.toLowerCase().includes(fl)||d.cat.toLowerCase().includes(fl)).forEach(d=>{
+    const c = document.createElement('div');
+    c.className='overview-card';
+    c.innerHTML=`
+      <div class="ov-icon">${d.icon}</div>
+      <div class="ov-name">${d.name}</div>
+      <div class="ov-cat" style="color:${d.color}">${d.cat}</div>
+      <div class="ov-bus" style="background:${d.color}22;color:${d.color};border:1px solid ${d.color}44;">${d.bus}</div>
+    `;
+    c.onclick=()=>showFicha(d.id);
+    grid.appendChild(c);
+  });
+}
+
+function filterDevices() {
+  buildGrid(document.getElementById('search-input').value);
+}
+
+function showFicha(id) {
+  const d = devices.find(x=>x.id===id);
+  if(!d) return;
+  document.querySelectorAll('.device-item').forEach(el=>el.classList.remove('active'));
+  const si = document.getElementById('si-'+id);
+  if(si) si.classList.add('active');
+  const fv = document.getElementById('ficha-view');
+  const lv = document.getElementById('overview-list-view');
+  lv.style.display='none';
+  fv.style.display='block';
+  const tipoColor = d.tipo==='Emisor'?'#ec4899':d.tipo==='Receptor'?'#2dd4bf':d.tipo==='Emisor/Receptor/Canal'?'#7c6af7':'#f97316';
+  fv.innerHTML=`
+    <button class="back-btn" onclick="backToList()">← Volver a la lista</button>
+    <div class="ficha-header">
+      <div>
+        <div style="font-size:3rem;margin-bottom:8px;">${d.icon}</div>
+        <div class="ficha-name">${d.name}</div>
+        <span class="ficha-cat" style="background:${d.color}22;color:${d.color};border:1px solid ${d.color}55;">${d.cat}</span>
+      </div>
+      <div style="text-align:right;">
+        <div class="ficha-card-label" style="margin-bottom:4px;">Tipo comunicación</div>
+        <div style="font-size:1.1rem;font-weight:700;color:${tipoColor};">${d.tipo}</div>
+        <div class="ficha-card-label" style="margin-top:12px;margin-bottom:4px;">Bus / Conexión</div>
+        <div style="font-size:1rem;font-weight:600;color:var(--text2);">${d.bus}</div>
+      </div>
+    </div>
+    <div class="ficha-full">
+      <div class="ficha-card-label">Función en el Sistema</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-top:6px;">${d.func}</div>
+    </div>
+    <div class="ficha-grid">
+      <div class="ficha-card">
+        <div class="ficha-card-label">Tecnología de Conexión</div>
+        <div class="ficha-card-val big" style="color:${d.color};">${d.tecnologia}</div>
+      </div>
+      <div class="ficha-card">
+        <div class="ficha-card-label">Método de Transferencia</div>
+        <div class="ficha-card-val big">${d.metodo}</div>
+        <div class="tag-row" style="margin-top:8px;">
+          <span class="tag ${d.metodo==='Serie'?'teal':'accent'}">${d.metodo==='Serie'?'Bit a bit':'N bits simultáneos'}</span>
+        </div>
+      </div>
+    </div>
+    <div class="ficha-full">
+      <div class="ficha-card-label">Características Técnicas</div>
+      <ul class="specs-list">
+        ${d.specs.map(s=>`<li><span class="key">${s.k}</span><span class="val">${s.v}</span></li>`).join('')}
+      </ul>
+    </div>
+    <div class="ficha-full">
+      <div class="ficha-card-label">Rol en el Modelo de Comunicación</div>
+      <div class="tag-row" style="margin-top:8px;">
+        ${d.tipo.includes('Emisor')?`<span class="tag pink">📤 Emisor — genera/envía datos</span>`:''}
+        ${d.tipo.includes('Receptor')?`<span class="tag teal">📥 Receptor — recibe datos</span>`:''}
+        <span class="tag">Canal: ${d.bus}</span>
+        ${d.tipo.includes('Canal')?`<span class="tag accent">🔁 Canal — gestiona el flujo</span>`:''}
+      </div>
+    </div>
+  `;
+  // ensure we're on overview panel
+  if(!document.getElementById('panel-overview').classList.contains('active')) {
+    switchTab('overview');
+  }
+}
+
+function backToList() {
+  document.getElementById('ficha-view').style.display='none';
+  document.getElementById('overview-list-view').style.display='block';
+  document.querySelectorAll('.device-item').forEach(el=>el.classList.remove('active'));
+}
+
+function switchTab(tab) {
+  ['overview','cpu','buses','velocidad'].forEach(t=>{
+    document.getElementById('panel-'+t).classList.remove('active');
+    document.getElementById('tab-'+t).classList.remove('active');
+  });
+  document.getElementById('panel-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+function buildSpeedMeters() {
+  const container = document.getElementById('speed-meters');
+  speedData.forEach(d=>{
+    container.innerHTML += `
+      <div class="meter-row">
+        <div class="meter-label">${d.name.length>12?d.name.substring(0,12)+'…':d.name}</div>
+        <div class="meter-track">
+          <div class="meter-fill" style="width:${d.pct}%;background:${d.color};"></div>
+        </div>
+        <div class="meter-val" style="color:${d.color};">${d.speed >= 1 ? d.speed+' GB/s' : (d.speed*1000).toFixed(0)+' MB/s'}</div>
+      </div>
+    `;
+  });
+}
+
+buildSidebar();
+buildGrid();
+buildSpeedMeters();
+</script>
+</body>
+</html>
